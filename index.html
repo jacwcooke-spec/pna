@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PNA - Personal Network Analysis</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0f1117;
+            --surface: #1a1d27;
+            --surface2: #242836;
+            --border: #2e3348;
+            --text: #e4e6f0;
+            --text-dim: #8b8fa8;
+            --accent: #4f7cff;
+            --accent-hover: #6b93ff;
+            --danger: #ff4f6e;
+            --success: #34d399;
+            --gold: #f5b942;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── Navigation ── */
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 16px 32px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav .logo {
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: 2px;
+            color: var(--accent);
+            margin-right: 24px;
+        }
+
+        nav button {
+            padding: 8px 20px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: transparent;
+            color: var(--text-dim);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        nav button:hover { border-color: var(--accent); color: var(--text); }
+        nav button.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .nav-count {
+            background: var(--surface2);
+            color: var(--text-dim);
+            font-size: 11px;
+            padding: 2px 7px;
+            border-radius: 10px;
+            margin-left: 4px;
+        }
+
+        /* ── Pages ── */
+        .page { display: none; padding: 32px; max-width: 1400px; margin: 0 auto; }
+        .page.active { display: block; }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            color: var(--text-dim);
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        /* ── Form (Page 1) ── */
+        .form-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: left;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+        }
+
+        .form-group input[type="text"],
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input[type="text"]:focus,
+        .form-group select:focus {
+            border-color: var(--accent);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Toggle */
+        .toggle-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toggle {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            cursor: pointer;
+        }
+
+        .toggle input { display: none; }
+
+        .toggle .slider {
+            position: absolute;
+            inset: 0;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            transition: background 0.2s;
+        }
+
+        .toggle .slider::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--text-dim);
+            top: 2px;
+            left: 3px;
+            transition: all 0.2s;
+        }
+
+        .toggle input:checked + .slider {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .toggle input:checked + .slider::after {
+            transform: translateX(21px);
+            background: #fff;
+        }
+
+        .toggle-label { font-size: 14px; }
+
+        /* Range slider */
+        .range-wrap {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .range-wrap input[type="range"] {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 6px;
+            background: var(--surface2);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .range-wrap input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            border: 2px solid var(--bg);
+        }
+
+        .range-value {
+            min-width: 50px;
+            text-align: right;
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--accent);
+        }
+
+        /* Wealth display */
+        .wealth-display {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover { background: var(--accent-hover); }
+
+        .btn-danger {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .btn-danger:hover { background: var(--danger); color: #fff; }
+
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 13px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            padding: 14px 24px;
+            background: var(--success);
+            color: #000;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 200;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* ── Table (Page 2) ── */
+        .table-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .table-controls input[type="text"] {
+            padding: 10px 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+            min-width: 240px;
+        }
+
+        .table-controls input[type="text"]:focus {
+            border-color: var(--accent);
+        }
+
+        .table-controls select {
+            padding: 10px 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .table-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 20px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-dim);
+            background: var(--surface2);
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        th:hover { color: var(--text); }
+
+        th .sort-arrow {
+            margin-left: 6px;
+            font-size: 10px;
+        }
+
+        td {
+            padding: 14px 20px;
+            border-top: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        tr:hover td { background: var(--surface2); }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-yes { background: rgba(52, 211, 153, 0.15); color: var(--success); }
+        .badge-no { background: rgba(139, 143, 168, 0.15); color: var(--text-dim); }
+
+        .wealth-cell { color: var(--gold); font-weight: 600; }
+
+        .empty-state {
+            text-align: center;
+            padding: 64px 20px;
+            color: var(--text-dim);
+        }
+
+        .empty-state p { margin-bottom: 16px; }
+
+        .actions-cell {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* ── Mind Map (Page 3) ── */
+        .map-container {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            height: calc(100vh - 180px);
+            min-height: 500px;
+        }
+
+        .map-toolbar {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .map-toolbar button {
+            padding: 8px 14px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .map-toolbar button:hover { border-color: var(--accent); }
+
+        canvas#mindmap {
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+
+        canvas#mindmap:active { cursor: grabbing; }
+
+        /* ── Modal ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 300;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show { display: flex; }
+
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 40px;
+            width: 560px;
+            max-width: 90vw;
+        }
+
+        .modal h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .modal .form-group { margin-bottom: 16px; }
+
+        .modal .form-actions {
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+        }
+
+        .btn-ghost:hover { border-color: var(--text); color: var(--text); }
+
+        /* ── Tooltip (mind map) ── */
+        .map-tooltip {
+            display: none;
+            position: absolute;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 13px;
+            pointer-events: none;
+            z-index: 20;
+            min-width: 180px;
+        }
+
+        .map-tooltip.show { display: block; }
+        .map-tooltip .tt-name { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+        .map-tooltip .tt-row { color: var(--text-dim); margin-top: 2px; }
+
+        /* ── Legend ── */
+        .map-legend {
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 12px;
+            z-index: 10;
+        }
+
+        .map-legend .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .map-legend .legend-item:last-child { margin-bottom: 0; }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        /* Export bar */
+        .export-bar {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 640px) {
+            .page { padding: 16px; }
+            .form-row { grid-template-columns: 1fr; }
+            nav {
+                padding: 12px 16px;
+                flex-wrap: nowrap;
+                gap: 6px;
+            }
+            nav .logo {
+                margin-right: 8px;
+                font-size: 16px;
+            }
+            nav button {
+                padding: 8px 12px;
+                font-size: 12px;
+                flex: 1;
+                text-align: center;
+                white-space: nowrap;
+            }
+            .nav-count {
+                display: none;
+            }
+            .table-controls {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .table-controls input[type="text"] {
+                min-width: unset;
+                width: 100%;
+                grid-column: 1 / -1;
+            }
+            .table-controls select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">PNA</div>
+    <button class="active" onclick="showPage('input')">Add Contact</button>
+    <button onclick="showPage('table')">Network Table <span class="nav-count" id="navCount">0</span></button>
+    <button onclick="showPage('map')">Mind Map</button>
+</nav>
+
+<!-- ════════════ PAGE 1: INPUT ════════════ -->
+<div id="page-input" class="page active" style="text-align:center;">
+    <h1>Add to Your Network</h1>
+    <p class="subtitle">Enter details for a person in your personal network.</p>
+
+    <div class="form-card">
+        <input type="hidden" id="editId" value="">
+
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="personName" placeholder="e.g. James Whitfield" autocomplete="off">
+        </div>
+
+        <div class="form-group">
+            <label>Industry</label>
+            <input type="text" id="personIndustry" placeholder="e.g. Defence, Finance, Technology" autocomplete="off">
+        </div>
+
+        <div class="form-group">
+            <div class="range-wrap">
+                <label style="font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-dim);">Business Owner</label>
+                <label class="toggle">
+                    <input type="checkbox" id="personBizOwner">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Age</label>
+                <div class="range-wrap">
+                    <input type="range" id="personAge" min="16" max="90" value="35">
+                    <span class="range-value" id="ageValue">35</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Estimated Wealth</label>
+                <div class="range-wrap">
+                    <input type="range" id="personWealth" min="1" max="10" value="5">
+                    <span class="range-value" id="wealthValue">5</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Notes</label>
+            <input type="text" id="personNotes" placeholder="Optional notes about this person">
+        </div>
+
+        <div class="form-actions">
+            <button type="button" class="btn btn-primary" id="saveBtn">Add to Network</button>
+            <button type="button" class="btn btn-ghost" id="cancelEditBtn" style="display:none;">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- ════════════ PAGE 2: TABLE ════════════ -->
+<div id="page-table" class="page">
+    <h1>Your Network</h1>
+    <p class="subtitle">Sort and filter your personal network analysis.</p>
+
+    <div class="table-controls">
+        <input type="text" id="searchInput" placeholder="Search by name or industry..." oninput="renderTable()">
+        <select id="industryFilter" onchange="renderTable()">
+            <option value="">All Industries</option>
+        </select>
+        <select id="bizFilter" onchange="renderTable()">
+            <option value="">Business Owner: All</option>
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+        </select>
+    </div>
+
+    <div class="export-bar">
+        <button class="btn btn-ghost btn-sm" onclick="exportCSV()">Export CSV</button>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th onclick="sortTable('name')">Name <span class="sort-arrow" id="sort-name"></span></th>
+                    <th onclick="sortTable('industry')">Industry <span class="sort-arrow" id="sort-industry"></span></th>
+                    <th onclick="sortTable('bizOwner')">Biz Owner <span class="sort-arrow" id="sort-bizOwner"></span></th>
+                    <th onclick="sortTable('age')">Age <span class="sort-arrow" id="sort-age"></span></th>
+                    <th onclick="sortTable('wealth')">Wealth <span class="sort-arrow" id="sort-wealth"></span></th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyState">
+            <p>No contacts yet. Add someone to your network to get started.</p>
+            <button class="btn btn-primary btn-sm" onclick="showPage('input')">Add Contact</button>
+        </div>
+    </div>
+</div>
+
+<!-- ════════════ PAGE 3: MIND MAP ════════════ -->
+<div id="page-map" class="page">
+    <h1>Network Map</h1>
+    <p class="subtitle">Visualise your network. Click a node to add second-order connections.</p>
+
+    <div class="map-container" id="mapContainer">
+        <div class="map-toolbar">
+            <button onclick="resetMapView()">Reset View</button>
+            <button onclick="togglePhysics();" id="physicsBtn">Pause Layout</button>
+        </div>
+        <canvas id="mindmap"></canvas>
+        <div class="map-tooltip" id="mapTooltip">
+            <div class="tt-name" id="ttName"></div>
+            <div class="tt-row" id="ttIndustry"></div>
+            <div class="tt-row" id="ttWealth"></div>
+        </div>
+        <div class="map-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#4f7cff"></div> You</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#34d399"></div> 1st Order</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#f5b942"></div> 2nd Order</div>
+        </div>
+    </div>
+</div>
+
+<!-- ════════════ MODAL: Add 2nd-order connection ════════════ -->
+<div class="modal-overlay" id="connectionModal">
+    <div class="modal">
+        <h2>Add Connection</h2>
+        <p class="subtitle" id="modalSubtitle">Add someone known by ...</p>
+
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="connName" placeholder="Name" autocomplete="off">
+        </div>
+        <div class="form-group">
+            <label>Industry</label>
+            <input type="text" id="connIndustry" placeholder="Industry" autocomplete="off">
+        </div>
+        <div class="form-group">
+            <div class="range-wrap">
+                <label style="font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-dim);">Business Owner</label>
+                <label class="toggle">
+                    <input type="checkbox" id="connBizOwner">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Age</label>
+            <div class="range-wrap">
+                <input type="range" id="connAge" min="16" max="90" value="35">
+                <span class="range-value" id="connAgeVal">35</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Estimated Wealth</label>
+            <div class="range-wrap">
+                <input type="range" id="connWealth" min="1" max="10" value="5">
+                <span class="range-value" id="connWealthVal">5</span>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="saveConnection()">Add Connection</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════
+//  DATA LAYER
+// ═══════════════════════════════════════
+
+let network = JSON.parse(localStorage.getItem('pna_network') || '[]');
+let connections = JSON.parse(localStorage.getItem('pna_connections') || '[]');
+// connections: { id, parentId, name, industry, influence, closeness }
+
+let sortCol = 'name';
+let sortDir = 1;
+
+function save() {
+    localStorage.setItem('pna_network', JSON.stringify(network));
+    localStorage.setItem('pna_connections', JSON.stringify(connections));
+    updateNavCount();
+}
+
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+function wealthLabel(val) { return val + '/10'; }
+
+// ═══════════════════════════════════════
+//  PAGE NAVIGATION
+// ═══════════════════════════════════════
+
+function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('nav button')[{input:0,table:1,map:2}[name]].classList.add('active');
+
+    if (name === 'table') {
+        populateIndustryFilter();
+        renderTable();
+    }
+    if (name === 'map') {
+        initMap();
+    }
+}
+
+function updateNavCount() {
+    document.getElementById('navCount').textContent = network.length;
+}
+
+// ═══════════════════════════════════════
+//  PAGE 1: INPUT FORM
+// ═══════════════════════════════════════
+
+const ageSlider = document.getElementById('personAge');
+const wealthSlider = document.getElementById('personWealth');
+const bizToggle = document.getElementById('personBizOwner');
+
+ageSlider.oninput = () => document.getElementById('ageValue').textContent = ageSlider.value;
+wealthSlider.oninput = () => document.getElementById('wealthValue').textContent = wealthSlider.value;
+bizToggle.onchange = () => {};
+
+// Modal sliders and toggles
+document.getElementById('connBizOwner').onchange = function() {};
+document.getElementById('connAge').oninput = function() {
+    document.getElementById('connAgeVal').textContent = this.value;
+};
+document.getElementById('connWealth').oninput = function() {
+    document.getElementById('connWealthVal').textContent = this.value;
+};
+
+function savePerson() {
+    const name = document.getElementById('personName').value.trim();
+    const industry = document.getElementById('personIndustry').value.trim();
+    if (!name) { toast('Please enter a name.', true); return; }
+
+    const person = {
+        id: document.getElementById('editId').value || genId(),
+        name,
+        industry,
+        bizOwner: bizToggle.checked,
+        age: +ageSlider.value,
+        wealth: +wealthSlider.value,
+        notes: document.getElementById('personNotes').value.trim()
+    };
+
+    const editId = document.getElementById('editId').value;
+    if (editId) {
+        const idx = network.findIndex(p => p.id === editId);
+        if (idx !== -1) network[idx] = person;
+        toast('Contact updated.');
+    } else {
+        network.push(person);
+        toast('Added to your network.');
+    }
+
+    save();
+    resetForm();
+}
+
+function resetForm() {
+    document.getElementById('editId').value = '';
+    document.getElementById('personName').value = '';
+    document.getElementById('personIndustry').value = '';
+    bizToggle.checked = false;
+    ageSlider.value = 35; document.getElementById('ageValue').textContent = '35';
+    wealthSlider.value = 5; document.getElementById('wealthValue').textContent = '5';
+    document.getElementById('personNotes').value = '';
+    document.getElementById('saveBtn').textContent = 'Add to Network';
+    document.getElementById('cancelEditBtn').style.display = 'none';
+}
+
+function cancelEdit() { resetForm(); }
+
+function editPerson(id) {
+    const p = network.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('editId').value = p.id;
+    document.getElementById('personName').value = p.name;
+    document.getElementById('personIndustry').value = p.industry;
+    bizToggle.checked = p.bizOwner;
+    ageSlider.value = p.age; document.getElementById('ageValue').textContent = p.age;
+    wealthSlider.value = p.wealth; document.getElementById('wealthValue').textContent = p.wealth;
+    document.getElementById('personNotes').value = p.notes || '';
+    document.getElementById('saveBtn').textContent = 'Update Contact';
+    document.getElementById('cancelEditBtn').style.display = '';
+    showPage('input');
+}
+
+function deletePerson(id) {
+    network = network.filter(p => p.id !== id);
+    connections = connections.filter(c => c.parentId !== id);
+    save();
+    renderTable();
+    toast('Contact removed.');
+}
+
+// ═══════════════════════════════════════
+//  PAGE 2: TABLE
+// ═══════════════════════════════════════
+
+function populateIndustryFilter() {
+    const sel = document.getElementById('industryFilter');
+    const current = sel.value;
+    const industries = [...new Set(network.map(p => p.industry).filter(Boolean))].sort();
+    sel.innerHTML = '<option value="">All Industries</option>';
+    industries.forEach(ind => {
+        sel.innerHTML += `<option value="${ind}" ${ind === current ? 'selected' : ''}>${ind}</option>`;
+    });
+}
+
+function renderTable() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const indFilter = document.getElementById('industryFilter').value;
+    const bizFilter = document.getElementById('bizFilter').value;
+
+    let data = [...network];
+
+    if (search) data = data.filter(p =>
+        p.name.toLowerCase().includes(search) || p.industry.toLowerCase().includes(search)
+    );
+    if (indFilter) data = data.filter(p => p.industry === indFilter);
+    if (bizFilter) data = data.filter(p => String(p.bizOwner) === bizFilter);
+
+    // Sort
+    data.sort((a, b) => {
+        let va = a[sortCol], vb = b[sortCol];
+        if (typeof va === 'string') va = va.toLowerCase();
+        if (typeof vb === 'string') vb = vb.toLowerCase();
+        if (va < vb) return -1 * sortDir;
+        if (va > vb) return 1 * sortDir;
+        return 0;
+    });
+
+    // Update sort arrows
+    document.querySelectorAll('.sort-arrow').forEach(el => el.textContent = '');
+    const arrow = document.getElementById('sort-' + sortCol);
+    if (arrow) arrow.textContent = sortDir === 1 ? '▲' : '▼';
+
+    const tbody = document.getElementById('tableBody');
+    const empty = document.getElementById('emptyState');
+
+    if (data.length === 0 && network.length === 0) {
+        tbody.innerHTML = '';
+        empty.style.display = '';
+        return;
+    }
+
+    empty.style.display = 'none';
+
+    tbody.innerHTML = data.map(p => `
+        <tr>
+            <td><strong>${esc(p.name)}</strong></td>
+            <td>${esc(p.industry)}</td>
+            <td><span class="badge ${p.bizOwner ? 'badge-yes' : 'badge-no'}">${p.bizOwner ? 'Yes' : 'No'}</span></td>
+            <td>${p.age}</td>
+            <td>${p.wealth}/10</td>
+            <td>
+                <div class="actions-cell">
+                    <button class="btn btn-ghost btn-sm" onclick="editPerson('${p.id}')">Edit</button>
+                    <button class="btn btn-danger btn-sm" onclick="deletePerson('${p.id}')">Del</button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function sortTable(col) {
+    if (sortCol === col) sortDir *= -1;
+    else { sortCol = col; sortDir = 1; }
+    renderTable();
+}
+
+function esc(s) {
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+}
+
+function exportCSV() {
+    if (network.length === 0) { toast('No data to export.', true); return; }
+    const headers = ['Name','Industry','Business Owner','Age','Wealth','Notes'];
+    const rows = network.map(p => [
+        p.name, p.industry, p.bizOwner ? 'Yes' : 'No', p.age, p.wealth, p.notes || ''
+    ]);
+    let csv = [headers, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'pna_network.csv';
+    a.click();
+}
+
+// ═══════════════════════════════════════
+//  PAGE 3: MIND MAP (Force-directed)
+// ═══════════════════════════════════════
+
+let mapNodes = [];
+let mapEdges = [];
+let mapCanvas, mapCtx;
+let mapW, mapH;
+let mapOffsetX = 0, mapOffsetY = 0, mapScale = 1;
+let dragging = false, dragNode = null, dragStartX, dragStartY;
+let panStartX, panStartY, panOffX, panOffY;
+let physicsRunning = true;
+let hoveredNode = null;
+let animFrame;
+let selectedParentId = null;
+
+function initMap() {
+    mapCanvas = document.getElementById('mindmap');
+    mapCtx = mapCanvas.getContext('2d');
+
+    const container = document.getElementById('mapContainer');
+    mapW = container.clientWidth;
+    mapH = container.clientHeight;
+    mapCanvas.width = mapW * devicePixelRatio;
+    mapCanvas.height = mapH * devicePixelRatio;
+    mapCanvas.style.width = mapW + 'px';
+    mapCanvas.style.height = mapH + 'px';
+    mapCtx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+
+    buildGraph();
+    if (!animFrame) tickMap();
+
+    // Events
+    mapCanvas.onmousedown = onMapMouseDown;
+    mapCanvas.onmousemove = onMapMouseMove;
+    mapCanvas.onmouseup = onMapMouseUp;
+    mapCanvas.ondblclick = onMapDblClick;
+    mapCanvas.onwheel = onMapWheel;
+}
+
+function buildGraph() {
+    // Preserve positions if nodes already exist
+    const oldPos = {};
+    mapNodes.forEach(n => { oldPos[n.id] = { x: n.x, y: n.y }; });
+
+    mapNodes = [];
+    mapEdges = [];
+
+    // Center node = "You"
+    const cx = mapW / 2, cy = mapH / 2;
+    mapNodes.push({
+        id: '__you__', label: 'YOU', type: 'center',
+        x: oldPos['__you__']?.x ?? cx,
+        y: oldPos['__you__']?.y ?? cy,
+        vx: 0, vy: 0, radius: 28, color: '#4f7cff', fixed: true
+    });
+
+    // 1st order
+    network.forEach((p, i) => {
+        const angle = (2 * Math.PI * i) / Math.max(network.length, 1);
+        const r = Math.min(180, mapW * 0.3);
+        mapNodes.push({
+            id: p.id, label: p.name, type: 'first', data: p,
+            x: oldPos[p.id]?.x ?? (cx + r * Math.cos(angle)),
+            y: oldPos[p.id]?.y ?? (cy + r * Math.sin(angle)),
+            vx: 0, vy: 0,
+            radius: 10 + p.wealth * 2,
+            color: '#34d399'
+        });
+        mapEdges.push({ from: '__you__', to: p.id });
+    });
+
+    // 2nd order
+    connections.forEach((c, i) => {
+        const parent = mapNodes.find(n => n.id === c.parentId);
+        if (!parent) return;
+        const angle = Math.random() * 2 * Math.PI;
+        const r = 100;
+        mapNodes.push({
+            id: c.id, label: c.name, type: 'second', data: c,
+            x: oldPos[c.id]?.x ?? (parent.x + r * Math.cos(angle)),
+            y: oldPos[c.id]?.y ?? (parent.y + r * Math.sin(angle)),
+            vx: 0, vy: 0,
+            radius: 8 + (c.wealth || 5) * 2,
+            color: '#f5b942'
+        });
+        mapEdges.push({ from: c.parentId, to: c.id });
+    });
+}
+
+function tickMap() {
+    if (physicsRunning) applyForces();
+    drawMap();
+    animFrame = requestAnimationFrame(tickMap);
+}
+
+function applyForces() {
+    const repulsion = 3000;
+    const springLen = Math.min(160, mapW * 0.25);
+    const springK = 0.005;
+    const damping = 0.85;
+    const centerPull = mapW < 500 ? 0.003 : 0.001;
+
+    // Repulsion between all nodes
+    for (let i = 0; i < mapNodes.length; i++) {
+        for (let j = i + 1; j < mapNodes.length; j++) {
+            const a = mapNodes[i], b = mapNodes[j];
+            let dx = b.x - a.x, dy = b.y - a.y;
+            let dist = Math.sqrt(dx * dx + dy * dy) || 1;
+            let force = repulsion / (dist * dist);
+            let fx = (dx / dist) * force;
+            let fy = (dy / dist) * force;
+            if (!a.fixed) { a.vx -= fx; a.vy -= fy; }
+            if (!b.fixed) { b.vx += fx; b.vy += fy; }
+        }
+    }
+
+    // Spring forces along edges
+    mapEdges.forEach(e => {
+        const a = mapNodes.find(n => n.id === e.from);
+        const b = mapNodes.find(n => n.id === e.to);
+        if (!a || !b) return;
+        let dx = b.x - a.x, dy = b.y - a.y;
+        let dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        let force = (dist - springLen) * springK;
+        let fx = (dx / dist) * force;
+        let fy = (dy / dist) * force;
+        if (!a.fixed) { a.vx += fx; a.vy += fy; }
+        if (!b.fixed) { b.vx -= fx; b.vy -= fy; }
+    });
+
+    // Gentle pull toward center
+    const cx = mapW / 2, cy = mapH / 2;
+    mapNodes.forEach(n => {
+        if (n.fixed) return;
+        n.vx += (cx - n.x) * centerPull;
+        n.vy += (cy - n.y) * centerPull;
+        n.vx *= damping;
+        n.vy *= damping;
+        n.x += n.vx;
+        n.y += n.vy;
+    });
+}
+
+function drawMap() {
+    mapCtx.clearRect(0, 0, mapW, mapH);
+    mapCtx.save();
+    mapCtx.translate(mapOffsetX, mapOffsetY);
+    mapCtx.scale(mapScale, mapScale);
+
+    // Edges
+    mapEdges.forEach(e => {
+        const a = mapNodes.find(n => n.id === e.from);
+        const b = mapNodes.find(n => n.id === e.to);
+        if (!a || !b) return;
+        mapCtx.beginPath();
+        mapCtx.moveTo(a.x, a.y);
+        mapCtx.lineTo(b.x, b.y);
+        mapCtx.strokeStyle = 'rgba(78,91,130,0.4)';
+        mapCtx.lineWidth = 1.5;
+        mapCtx.stroke();
+    });
+
+    // Nodes
+    mapNodes.forEach(n => {
+        mapCtx.beginPath();
+        mapCtx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+        mapCtx.fillStyle = n === hoveredNode ? '#fff' : n.color;
+        mapCtx.fill();
+
+        if (n === hoveredNode) {
+            mapCtx.strokeStyle = n.color;
+            mapCtx.lineWidth = 3;
+            mapCtx.stroke();
+        }
+
+        // Label
+        mapCtx.fillStyle = n.type === 'center' ? '#fff' : var_text();
+        mapCtx.font = n.type === 'center' ? 'bold 13px sans-serif' : '12px sans-serif';
+        mapCtx.textAlign = 'center';
+        mapCtx.fillText(n.label, n.x, n.y + n.radius + 16);
+    });
+
+    mapCtx.restore();
+}
+
+function var_text() { return '#e4e6f0'; }
+
+function getMapPos(e) {
+    const rect = mapCanvas.getBoundingClientRect();
+    return {
+        x: (e.clientX - rect.left - mapOffsetX) / mapScale,
+        y: (e.clientY - rect.top - mapOffsetY) / mapScale
+    };
+}
+
+function nodeAt(mx, my) {
+    for (let i = mapNodes.length - 1; i >= 0; i--) {
+        const n = mapNodes[i];
+        const dx = mx - n.x, dy = my - n.y;
+        if (dx * dx + dy * dy < (n.radius + 4) * (n.radius + 4)) return n;
+    }
+    return null;
+}
+
+function onMapMouseDown(e) {
+    const pos = getMapPos(e);
+    const node = nodeAt(pos.x, pos.y);
+    if (node && node.id !== '__you__') {
+        dragNode = node;
+        dragNode.fixed = true;
+    } else {
+        dragging = true;
+        panStartX = e.clientX; panStartY = e.clientY;
+        panOffX = mapOffsetX; panOffY = mapOffsetY;
+    }
+}
+
+function onMapMouseMove(e) {
+    const pos = getMapPos(e);
+
+    if (dragNode) {
+        dragNode.x = pos.x;
+        dragNode.y = pos.y;
+        return;
+    }
+
+    if (dragging) {
+        mapOffsetX = panOffX + (e.clientX - panStartX);
+        mapOffsetY = panOffY + (e.clientY - panStartY);
+        return;
+    }
+
+    // Hover
+    const node = nodeAt(pos.x, pos.y);
+    hoveredNode = node;
+    const tooltip = document.getElementById('mapTooltip');
+    if (node && node.id !== '__you__') {
+        tooltip.classList.add('show');
+        document.getElementById('ttName').textContent = node.label;
+        const d = node.data;
+        if (node.type === 'first') {
+            document.getElementById('ttIndustry').textContent = 'Industry: ' + (d.industry || 'N/A');
+            document.getElementById('ttWealth').textContent = 'Wealth: ' + d.wealth + '/10';
+        } else {
+            document.getElementById('ttIndustry').textContent = 'Industry: ' + (d.industry || 'N/A');
+            document.getElementById('ttWealth').textContent = 'Wealth: ' + (d.wealth || '?') + '/10';
+        }
+        const rect = mapCanvas.getBoundingClientRect();
+        tooltip.style.left = (e.clientX - rect.left + 16) + 'px';
+        tooltip.style.top = (e.clientY - rect.top - 10) + 'px';
+    } else {
+        tooltip.classList.remove('show');
+    }
+}
+
+function onMapMouseUp(e) {
+    if (dragNode) { dragNode.fixed = false; dragNode = null; }
+    dragging = false;
+}
+
+function onMapDblClick(e) {
+    const pos = getMapPos(e);
+    const node = nodeAt(pos.x, pos.y);
+    if (node && node.type === 'first') {
+        selectedParentId = node.id;
+        document.getElementById('modalSubtitle').textContent = 'Add someone known by ' + node.label;
+        document.getElementById('connName').value = '';
+        document.getElementById('connIndustry').value = '';
+        document.getElementById('connBizOwner').checked = false;
+        document.getElementById('connAge').value = 35;
+        document.getElementById('connAgeVal').textContent = '35';
+        document.getElementById('connWealth').value = 5;
+        document.getElementById('connWealthVal').textContent = '5';
+        document.getElementById('connectionModal').classList.add('show');
+    }
+}
+
+function onMapWheel(e) {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? 0.9 : 1.1;
+    const newScale = Math.max(0.3, Math.min(3, mapScale * delta));
+
+    // Zoom toward the "YOU" node centre
+    const youNode = mapNodes.find(n => n.id === '__you__');
+    if (youNode) {
+        const wx = youNode.x;
+        const wy = youNode.y;
+        // Screen position of the target point before zoom
+        const sx = wx * mapScale + mapOffsetX;
+        const sy = wy * mapScale + mapOffsetY;
+        // Adjust offset so the same world point stays at the same screen position
+        mapOffsetX = sx - wx * newScale;
+        mapOffsetY = sy - wy * newScale;
+    }
+
+    mapScale = newScale;
+}
+
+function resetMapView() {
+    mapOffsetX = 0; mapOffsetY = 0; mapScale = 1;
+    buildGraph();
+}
+
+function togglePhysics() {
+    physicsRunning = !physicsRunning;
+    document.getElementById('physicsBtn').textContent = physicsRunning ? 'Pause Layout' : 'Resume Layout';
+}
+
+// ═══════════════════════════════════════
+//  MODAL: 2nd-order connections
+// ═══════════════════════════════════════
+
+function closeModal() {
+    document.getElementById('connectionModal').classList.remove('show');
+}
+
+function saveConnection() {
+    const name = document.getElementById('connName').value.trim();
+    if (!name) { toast('Please enter a name.', true); return; }
+
+    connections.push({
+        id: genId(),
+        parentId: selectedParentId,
+        name,
+        industry: document.getElementById('connIndustry').value.trim(),
+        bizOwner: document.getElementById('connBizOwner').checked,
+        age: +document.getElementById('connAge').value,
+        wealth: +document.getElementById('connWealth').value,
+    });
+
+    save();
+    closeModal();
+    buildGraph();
+    toast('Connection added.');
+}
+
+// ═══════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════
+
+function toast(msg, isError) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = isError ? '#ff4f6e' : '#34d399';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ═══════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════
+updateNavCount();
+
+// Attach event listeners (more reliable than inline onclick)
+document.getElementById('saveBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    savePerson();
+});
+document.getElementById('cancelEditBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    cancelEdit();
+});
+</script>
+
+</body>
+</html>
